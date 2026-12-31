@@ -14,8 +14,18 @@ url = "https://github.com/zed-pkg/zed-lock"
 [publish]
 include_readme = true
 tag_format = "v{version}"
-smoke_test = "python3 \"$ZED_PKG_TEST_TARGET/scripts/check-package-contract.py\" && cargo test --manifest-path \"$ZED_PKG_TEST_TARGET/Cargo.toml\" --all-targets"
+# The contract script checks this file, not the manifest zed writes into a package.
+smoke_test = "cargo test --manifest-path \"$ZED_PKG_TEST_TARGET/Cargo.toml\" --all-targets"
 exclude = [
+  # For working on this repository, not for using the package.
+  ".claude/**",
+  ".gemini/**",
+  ".openai/**",
+  ".githooks/**",
+  ".ore/**",
+  ".ores-lint/**",
+  "**/agents.md",
+  "**/AGENTS.md",
   ".env",
   ".env.*",
   ".direnv/**",
