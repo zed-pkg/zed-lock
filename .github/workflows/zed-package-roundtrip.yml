@@ -1,0 +1,32 @@
+name: Zed package round trip
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.zpkg.toml'
+      - '.github/workflows/zed-package-roundtrip.yml'
+permissions:
+  contents: read
+jobs:
+  roundtrip:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: zed-pkg/zed-e2e
+          ref: 44e8370bf64f1d0058484dd29e6b26d0d2add791
+          path: .roundtrip-harness
+          persist-credentials: false
+      - name: Install verified Zed release and exercise isolated publish and restore
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 2 --max-time 90 https://github.com/zed-pkg/zed-cli/releases/download/v0.3.0/zed-x86_64-unknown-linux-gnu.tar.gz -o zed.tar.gz
+          echo 'f87576bc289e43ed647902527e7be70566445d2f1fd11249f067ab35547d4b8a  zed.tar.gz' | sha256sum -c -
+          tar -xzf zed.tar.gz zed
+          cd "$GITHUB_WORKSPACE"
+          ZED_BIN="$RUNNER_TEMP/zed" bash .roundtrip-harness/suites/cli/repository-roundtrip.sh '.zpkg.toml'
